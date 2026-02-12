@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: SmartPort Suite API
+  version: 0.1.0
+  description: API MVP para Core, Gate y Track&Trace.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    GateAppointment:
+      type: object
+      properties:
+        id: { type: integer }
+        reference: { type: string }
+        status: { type: string }
+        truck_plate: { type: string }
+        driver_name: { type: string }
+        container_number: { type: string, nullable: true }
+        appointment_at: { type: string, format: date-time }
+paths:
+  /auth/login:
+    post:
+      summary: Inicia sesión y emite token API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: OK }
+  /gate/appointments:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Lista citas gate
+      responses:
+        '200': { description: OK }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crea cita gate
+      responses:
+        '201': { description: Creado }
+  /gate/appointments/{id}/check-in:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Registro check-in camión
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /gate/appointments/{id}/check-out:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Registro check-out camión
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /track-trace/events:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Registra evento de contenedor
+      responses:
+        '201': { description: Creado }
+  /track-trace/containers/{containerNumber}/timeline:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Obtiene timeline de contenedor
+      parameters:
+        - in: path
+          name: containerNumber
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /dashboard/realtime:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: KPIs operativos por tenant
+      responses:
+        '200': { description: OK }
